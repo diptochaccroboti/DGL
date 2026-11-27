@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Digital Genius Academy</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['DM Sans', 'system-ui', 'sans-serif'],
+          serif: ['Instrument Serif', 'Georgia', 'serif'],
+        },
+        colors: {
+          brand: {
+            50:  '#eff6ff',
+            100: '#dbeafe',
+            500: '#2563eb',
+            600: '#1d4ed8',
+            700: '#1e40af',
+          },
+          accent: {
+            400: '#fbbf24',
+            500: '#f59e0b',
+            600: '#d97706',
+          }
+        },
+        boxShadow: {
+          'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 8px -2px rgba(15, 23, 42, 0.04)',
+          'card': '0 10px 40px -8px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04)',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap');
+  
+  body { font-family: 'DM Sans', system-ui, sans-serif; }
+  h1, h2, h3, .font-serif { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; }
+  
+  /* Custom radio / checkbox styling helpers */
+  .track-opt:has(input:checked) {
+    border-color: #2563eb;
+    background: #eff6ff;
+    box-shadow: 0 0 0 1px #2563eb;
+  }
+  .month-opt input:checked + span {
+    background: #f59e0b;
+    border-color: #d97706;
+    color: #78350f;
+  }
+  .month-opt input:disabled + span {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #059669;
+    cursor: not-allowed;
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+<!-- Header -->
+<header class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <div class="flex items-center gap-3">
+      <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-violet-600 shadow-md shadow-brand-500/25">
+        <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <span class="font-serif text-xl tracking-tight text-slate-900">Digital Genius Academy</span>
+    </div>
+    
+    <nav class="flex gap-1 rounded-xl bg-slate-100 p-1">
+      <button data-nav="register" onclick="showSection('register')" 
+        class="nav-btn rounded-lg px-4 py-2 text-sm font-medium text-slate-500 transition hover:text-slate-900 on:bg-white on:text-slate-900 on:shadow-sm on:font-semibold">
+        New admission
+      </button>
+      <button data-nav="students" onclick="showSection('students')" 
+        class="nav-btn rounded-lg px-4 py-2 text-sm font-medium text-slate-500 transition hover:text-slate-900">
+        Students
+      </button>
+      <button data-nav="fees" onclick="showSection('fees')" 
+        class="nav-btn rounded-lg px-4 py-2 text-sm font-medium text-slate-500 transition hover:text-slate-900">
+        Fees
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+
+  <!-- ══════ REGISTER ══════ -->
+  <section id="sec-register" class="section">
+    <div class="mb-8">
+      <h2 class="font-serif text-3xl tracking-tight text-slate-900">New admission</h2>
+      <p class="mt-1.5 text-slate-500">Register a student and assign them to a learning track.</p>
+    </div>
+
+    <form id="studentForm" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft sm:p-8">
+      <div class="space-y-0 divide-y divide-slate-100">
+        
+        <!-- Track -->
+        <div class="grid gap-4 py-5 sm:grid-cols-[160px_1fr] sm:items-center">
+          <span class="text-sm font-semibold text-slate-600">Track</span>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="track-opt flex cursor-pointer flex-col rounded-xl border-2 border-slate-200 bg-slate-50 p-4 transition hover:border-slate-300">
+              <div class="flex items-center gap-2">
+                <input type="radio" name="track" value="Junior Track" required class="accent-brand-500" />
+                <strong class="text-sm font-semibold text-slate-800">Junior Track</strong>
+              </div>
+              <small class="ml-6 mt-1 text-xs text-slate-500">Beginners & foundational skills</small>
+            </label>
+            <label class="track-opt flex cursor-pointer flex-col rounded-xl border-2 border-slate-200 bg-slate-50 p-4 transition hover:border-slate-300">
+              <div class="flex items-center gap-2">
+                <input type="radio" name="track" value="Senior Track" class="accent-brand-500" />
+                <strong class="text-sm font-semibold text-slate-800">Senior Track</strong>
+              </div>
+              <small class="ml-6 mt-1 text-xs text-slate-500">Advanced learners & projects</small>
+            </label>
+          </div>
+        </div>
+
+        <!-- Name -->
+        <div class="grid gap-2 py-5 sm:grid-cols-[160px_1fr] sm:items-center">
+          <label for="stName" class="text-sm font-semibold text-slate-600">Student name</label>
+          <input id="stName" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10" placeholder="Full name" required />
+        </div>
+
+        <!-- Class -->
+        <div class="grid gap-2 py-5 sm:grid-cols-[160px_1fr] sm:items-center">
+          <label for="stClass" class="text-sm font-semibold text-slate-600">Class</label>
+          <input id="stClass" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10" placeholder="e.g. Eight" required />
+        </div>
+
+        <!-- ID -->
+        <div class="grid gap-2 py-5 sm:grid-cols-[160px_1fr] sm:items-center">
+          <label for="stIdNo" class="text-sm font-semibold text-slate-600">ID number</label>
+          <input id="stIdNo" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10" placeholder="Unique student ID" required />
+        </div>
+
+        <!-- Age -->
+        <div class="grid gap-2 py-5 sm:grid-cols-[160px_1fr] sm:items-center">
+          <label for="stAge" class="text-sm font-semibold text-slate-600">Age</label>
+          <input id="stAge" type="number" min="3" max="60" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10" placeholder="Years" required />
+        </div>
+
+        <!-- Father -->
+        <div class="grid gap-2 py-5 sm:grid-cols-[160px_1fr] sm:items-center">
+          <label for="stFather" class="text-sm font-semibold text-slate-600">Father's name</label>
+          <input id="stFather" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10" required />
+        </div>
+
+        <!-- Mother -->
+        <div class="grid gap-2 py-5 sm:grid-cols-[160px_1fr] sm:items-center">
+          <label for="stMother" class="text-sm font-semibold text-slate-600">Mother's name</label>
+          <input id="stMother" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10" required />
+        </div>
+
+        <!-- Phone -->
+        <div class="grid gap-2 py-5 sm:grid-cols-[160px_1fr] sm:items-center">
+          <label for="stPhone" class="text-sm font-semibold text-slate-600">Guardian phone</label>
+          <input id="stPhone" type="tel" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10" placeholder="01XXXXXXXXX" required />
+        </div>
+
+        <!-- Address -->
+        <div class="grid gap-2 py-5 sm:grid-cols-[160px_1fr] sm:items-center">
+          <label for="stAddress" class="text-sm font-semibold text-slate-600">Address</label>
+          <input id="stAddress" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10" required />
+        </div>
+      </div>
+
+      <button type="submit" class="mt-8 w-full rounded-xl bg-brand-500 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-brand-500/25 transition hover:bg-brand-600 hover:shadow-lg hover:shadow-brand-500/30 active:scale-[0.98] sm:w-auto">
+        Register student
+      </button>
+    </form>
+  </section>
+
+  <!-- ══════ STUDENTS ══════ -->
+  <section id="sec-students" class="section hidden">
+    <div class="mb-8">
+      <h2 class="font-serif text-3xl tracking-tight text-slate-900">Students</h2>
+      <p class="mt-1.5 text-slate-500" id="cSummary">Loading...</p>
+    </div>
+
+    <div class="mb-5 flex flex-col gap-3 sm:flex-row">
+      <input id="listSearch" oninput="renderStudents()" 
+        class="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10" 
+        placeholder="Search by name or ID…" />
+      <select id="listTrack" onchange="renderStudents()" 
+        class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10">
+        <option value="">All tracks</option>
+        <option>Junior Track</option>
+        <option>Senior Track</option>
+      </select>
+    </div>
+
+    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <th class="px-4 py-3">ID</th>
+              <th class="px-4 py-3">Name</th>
+              <th class="px-4 py-3">Class</th>
+              <th class="px-4 py-3">Age</th>
+              <th class="px-4 py-3">Track</th>
+              <th class="px-4 py-3">Father</th>
+              <th class="px-4 py-3">Mother</th>
+              <th class="px-4 py-3">Phone</th>
+              <th class="px-4 py-3">Address</th>
+              <th class="px-4 py-3"></th>
+            </tr>
+          </thead>
+          <tbody id="studentsBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════ FEES ══════ -->
+  <section id="sec-fees" class="section hidden">
+    <div class="mb-8">
+      <h2 class="font-serif text-3xl tracking-tight text-slate-900">Collect fee</h2>
+      <p class="mt-1.5 text-slate-500">Search for a student, select months, and download a professional receipt.</p>
+    </div>
+
+    <div class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
+      <input id="feeSearch" oninput="searchFeeStudent()" 
+        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-base outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10" 
+        placeholder="Type student name or ID…" />
+      <div id="feeResults" class="mt-3 space-y-1"></div>
+    </div>
+
+    <div id="feePanel" class="hidden">
+      <div class="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        
+        <!-- Left: selection -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft">
+          <h3 id="fpName" class="font-serif text-2xl text-slate-900"></h3>
+          <p id="fpMeta" class="mt-1 text-sm text-slate-500"></p>
+
+          <div class="mt-6 grid gap-2 sm:grid-cols-[100px_1fr] sm:items-center">
+            <label for="feeYear" class="text-sm font-semibold text-slate-600">Year</label>
+            <select id="feeYear" onchange="renderMonths()" 
+              class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10"></select>
+          </div>
+
+          <p class="mt-6 text-sm font-semibold text-slate-600">
+            Months <span class="font-normal text-slate-400">— green means already paid</span>
+          </p>
+          <div id="monthGrid" class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4"></div>
+
+          <div class="mt-6 grid gap-2 sm:grid-cols-[140px_1fr] sm:items-center">
+            <label for="feeAmount" class="text-sm font-semibold text-slate-600">Fee / month (Tk)</label>
+            <input id="feeAmount" type="number" min="1" oninput="updateTotal()" 
+              class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10" 
+              placeholder="e.g. 1500" />
+          </div>
+        </div>
+
+        <!-- Right: receipt preview -->
+        <div class="sticky top-24 h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+          <div class="mb-1 flex items-center gap-2">
+            <svg class="h-5 w-5 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+            </svg>
+            <h3 class="font-serif text-xl text-slate-900">Fee receipt</h3>
+          </div>
+          <p class="mb-4 text-sm text-slate-500" id="slipWho"></p>
+          
+          <div id="slipLines" class="space-y-0"></div>
+          
+          <div class="my-5 flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+            <span class="text-sm font-semibold text-slate-600">Total fees</span>
+            <b id="feeTotal" class="font-serif text-2xl text-slate-900">Tk 0</b>
+          </div>
+          
+          <button onclick="collectFee()" 
+            class="w-full rounded-xl bg-brand-500 px-5 py-3.5 text-sm font-semibold text-white shadow-md shadow-brand-500/25 transition hover:bg-brand-600 hover:shadow-lg active:scale-[0.98]">
+            Collect & download receipt
+          </button>
+        </div>
+      </div>
+
+      <!-- History -->
+      <p class="mb-3 mt-10 text-xs font-semibold uppercase tracking-wider text-slate-400">Payment history</p>
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th class="px-4 py-3">Month</th>
+                <th class="px-4 py-3">Amount</th>
+                <th class="px-4 py-3">Paid on</th>
+                <th class="px-4 py-3">Receipt no</th>
+                <th class="px-4 py-3"></th>
+              </tr>
+            </thead>
+            <tbody id="historyBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Toast -->
+<div id="toast" role="status" 
+  class="fixed bottom-6 left-1/2 z-[100] -translate-x-1/2 translate-y-[160%] rounded-xl bg-slate-900 px-5 py-3 text-sm font-medium text-white shadow-xl transition-transform duration-300 ease-out">
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, push, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBfCoDwVRkIaEObrGZMExdvycraOz2INK8",
+  authDomain: "routine-99.firebaseapp.com",
+  databaseURL: "https://routine-99-default-rtdb.firebaseio.com",
+  projectId: "routine-99",
+  storageBucket: "routine-99.firebasestorage.app",
+  messagingSenderId: "935374502124",
+  appId: "1:935374502124:web:24c29f1484a9635b094dc9",
+  measurementId: "G-6HQEJRFVJD"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mk = t => `<span class="inline-block h-2 w-2 rounded-full ${t === 'Junior Track' ? 'bg-amber-500' : 'bg-brand-500'} mr-1.5 align-middle"></span>`;
+const badge = t => t === 'Junior Track'
+  ? `<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700">${mk(t)}Junior</span>`
+  : `<span class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700">${mk(t)}Senior</span>`;
+
+let students = {}, selectedId = null, paid = {}, unsubFees = null, tt;
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.remove("translate-y-[160%]");
+  t.classList.add("translate-y-0");
+  clearTimeout(tt);
+  tt = setTimeout(() => {
+    t.classList.remove("translate-y-0");
+    t.classList.add("translate-y-[160%]");
+  }, 2800);
+}
+
+window.showSection = (name) => {
+  document.querySelectorAll(".section").forEach(s => s.classList.add("hidden"));
+  document.getElementById("sec-" + name).classList.remove("hidden");
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    const isOn = b.dataset.nav === name;
+    b.classList.toggle("bg-white", isOn);
+    b.classList.toggle("text-slate-900", isOn);
+    b.classList.toggle("shadow-sm", isOn);
+    b.classList.toggle("font-semibold", isOn);
+    b.classList.toggle("text-slate-500", !isOn);
+  });
+};
+showSection("register");
+
+onValue(ref(db, "dgl_students"), snap => {
+  students = snap.val() || {};
+  renderStudents();
+  searchFeeStudent();
+});
+
+// Register
+document.getElementById("studentForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  const idNo = v("stIdNo");
+  if (Object.values(students).some(s => s.idNo === idNo)) return toast("This ID number is already registered");
+  try {
+    await push(ref(db, "dgl_students"), {
+      name: v("stName"), class: v("stClass"), idNo, age: +v("stAge"),
+      fatherName: v("stFather"), motherName: v("stMother"), phone: v("stPhone"), address: v("stAddress"),
+      track: document.querySelector("input[name=track]:checked").value, createdAt: Date.now()
+    });
+    toast("Student registered successfully");
+    e.target.reset();
+  } catch (err) {
+    toast("Could not save: " + err.message);
+  }
+});
+
+// Students
+window.renderStudents = () => {
+  const all = Object.entries(students);
+  const n = t => all.filter(([,s]) => s.track === t).length;
+  document.getElementById("cSummary").textContent =
+    `${all.length} student${all.length !== 1 ? 's' : ''} · ${n("Junior Track")} Junior · ${n("Senior Track")} Senior`;
+
+  const q = document.getElementById("listSearch").value.trim().toLowerCase();
+  const tr = document.getElementById("listTrack").value;
+  const rows = all
+    .filter(([, s]) => (!tr || s.track === tr) && (!q || s.name.toLowerCase().includes(q) || String(s.idNo).toLowerCase().includes(q)))
+    .sort((a, b) => b[1].createdAt - a[1].createdAt);
+
+  document.getElementById("studentsBody").innerHTML = rows.length
+    ? rows.map(([id, s]) => `
+      <tr class="hover:bg-slate-50/80 transition">
+        <td class="px-4 py-3 text-slate-600">${esc(s.idNo)}</td>
+        <td class="px-4 py-3 font-semibold text-slate-900">${esc(s.name)}</td>
+        <td class="px-4 py-3 text-slate-600">${esc(s.class)}</td>
+        <td class="px-4 py-3 text-slate-600">${esc(s.age)}</td>
+        <td class="px-4 py-3">${badge(s.track)}</td>
+        <td class="px-4 py-3 text-slate-600">${esc(s.fatherName)}</td>
+        <td class="px-4 py-3 text-slate-600">${esc(s.motherName)}</td>
+        <td class="px-4 py-3 text-slate-600">${esc(s.phone)}</td>
+        <td class="px-4 py-3 text-slate-600">${esc(s.address)}</td>
+        <td class="px-4 py-3">
+          <button class="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 transition hover:bg-red-50 hover:text-red-600" onclick="deleteStudent('${id}')">Delete</button>
+        </td>
+      </tr>`).join("")
+    : `<tr><td colspan="10" class="px-4 py-12 text-center text-slate-400">No students found</td></tr>`;
+};
+
+window.deleteStudent = async (id) => {
+  if (!confirm("Delete this student and all their fee records?")) return;
+  await remove(ref(db, `dgl_students/${id}`));
+  await remove(ref(db, `dgl_fees/${id}`));
+  if (selectedId === id) {
+    selectedId = null;
+    document.getElementById("feePanel").classList.add("hidden");
+  }
+};
+
+// Fees
+window.searchFeeStudent = () => {
+  const q = document.getElementById("feeSearch").value.trim().toLowerCase();
+  const box = document.getElementById("feeResults");
+  if (!q) { box.innerHTML = ""; return; }
+  const rows = Object.entries(students)
+    .filter(([, s]) => s.name.toLowerCase().includes(q) || String(s.idNo).toLowerCase().includes(q))
+    .slice(0, 10);
+  box.innerHTML = rows.length
+    ? rows.map(([id, s]) => `
+      <button onclick="selectStudent('${id}')" 
+        class="grid w-full grid-cols-1 gap-1 rounded-xl border border-transparent px-4 py-3 text-left transition hover:border-blue-200 hover:bg-blue-50 sm:grid-cols-[1.5fr_1.2fr_1fr]">
+        <b class="text-sm font-semibold text-slate-900">${esc(s.name)}</b>
+        <span class="text-sm text-slate-500">ID ${esc(s.idNo)} · Class ${esc(s.class)}</span>
+        <span>${badge(s.track)}</span>
+      </button>`).join("")
+    : `<p class="py-4 text-center text-sm text-slate-400">No student found</p>`;
+};
+
+window.selectStudent = (id) => {
+  selectedId = id;
+  const s = students[id];
+  const cy = new Date().getFullYear();
+  document.getElementById("feePanel").classList.remove("hidden");
+  document.getElementById("fpName").textContent = s.name;
+  document.getElementById("fpMeta").textContent = `ID ${s.idNo}  ·  Class ${s.class}  ·  ${s.track}`;
+  document.getElementById("slipWho").textContent = s.name;
+  document.getElementById("feeYear").innerHTML = [cy - 1, cy, cy + 1]
+    .map(y => `<option ${y === cy ? "selected" : ""}>${y}</option>`).join("");
+  document.getElementById("feeAmount").value = "";
+  if (unsubFees) unsubFees();
+  unsubFees = onValue(ref(db, `dgl_fees/${id}`), snap => {
+    paid = snap.val() || {};
+    renderMonths();
+    renderHistory();
+  });
+  document.getElementById("feePanel").scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
+window.renderMonths = () => {
+  const y = document.getElementById("feeYear").value;
+  document.getElementById("monthGrid").innerHTML = MONTHS.map((m, i) => {
+    const key = `${y}-${String(i + 1).padStart(2, "0")}`;
+    const p = paid[key];
+    return `<label class="month-opt relative cursor-pointer">
+      <input type="checkbox" value="${key}" ${p ? "disabled" : ""} onchange="updateTotal()" class="sr-only" />
+      <span class="flex min-h-[52px] flex-col items-center justify-center rounded-xl border-2 border-slate-200 bg-slate-50 px-2 py-2 text-sm font-semibold transition hover:border-slate-300">
+        ${m.slice(0, 3)}${p ? '<small class="mt-0.5 block text-[10px] font-medium opacity-80">Paid</small>' : ''}
+      </span>
+    </label>`;
+  }).join("");
+  updateTotal();
+};
+
+const checkedMonths = () => [...document.querySelectorAll("#monthGrid input:checked")].map(i => i.value);
+const monthLabel = k => {
+  const [y, m] = k.split("-");
+  return `${MONTHS[+m - 1]} ${y}`;
+};
+
+window.updateTotal = () => {
+  const ms = checkedMonths();
+  const amt = +document.getElementById("feeAmount").value || 0;
+  document.getElementById("slipLines").innerHTML = ms.length
+    ? ms.map(k => `
+      <div class="flex justify-between border-b border-dashed border-slate-200 py-2 text-sm text-slate-600">
+        <span>${monthLabel(k)}</span>
+        <span>Tk ${amt.toLocaleString()}</span>
+      </div>`).join("")
+    : `<p class="py-3 text-sm text-slate-400">No month selected yet.</p>`;
+  document.getElementById("feeTotal").textContent = "Tk " + (amt * ms.length).toLocaleString();
+};
+
+function renderHistory() {
+  const rows = Object.entries(paid).sort((a, b) => b[0].localeCompare(a[0]));
+  document.getElementById("historyBody").innerHTML = rows.length
+    ? rows.map(([k, p]) => `
+      <tr class="hover:bg-slate-50/80 transition">
+        <td class="px-4 py-3 font-semibold text-slate-900">${monthLabel(k)}</td>
+        <td class="px-4 py-3 text-slate-600">Tk ${(+p.amount).toLocaleString()}</td>
+        <td class="px-4 py-3 text-slate-600">${new Date(p.paidAt).toLocaleDateString("en-GB")}</td>
+        <td class="px-4 py-3 text-slate-600">${esc(p.receiptNo)}</td>
+        <td class="px-4 py-3">
+          <button class="rounded-lg px-2 py-1 text-xs font-semibold text-brand-500 transition hover:bg-blue-50" onclick="reprint('${k}')">Download</button>
+        </td>
+      </tr>`).join("")
+    : `<tr><td colspan="5" class="px-4 py-12 text-center text-slate-400">No payments yet</td></tr>`;
+}
+
+window.collectFee = async () => {
+  const months = checkedMonths();
+  const amt = +document.getElementById("feeAmount").value;
+  if (!selectedId) return toast("Select a student first");
+  if (!months.length) return toast("Tick at least one month");
+  if (!amt || amt <= 0) return toast("Enter the fee amount");
+  const now = Date.now();
+  const receiptNo = "DGL-" + String(now).slice(-8);
+  const u = {};
+  months.forEach(k => { u[k] = { amount: amt, paidAt: now, receiptNo }; });
+  try {
+    await update(ref(db, `dgl_fees/${selectedId}`), u);
+    makeReceipt(students[selectedId], months.map(k => ({ key: k, amount: amt })), receiptNo, now);
+    document.getElementById("feeAmount").value = "";
+    toast("Fee collected — receipt downloaded");
+  } catch (err) {
+    toast("Could not save payment: " + err.message);
+  }
+};
+
+window.reprint = (key) => {
+  const p = paid[key];
+  const g = Object.entries(paid)
+    .filter(([, x]) => x.receiptNo === p.receiptNo)
+    .sort()
+    .map(([k, x]) => ({ key: k, amount: x.amount }));
+  makeReceipt(students[selectedId], g, p.receiptNo, p.paidAt);
+};
+
+/* ═══════════════════════════════════════════════════
+   PROFESSIONAL PDF RECEIPT  (improved)
+   ═══════════════════════════════════════════════════ */
+function makeReceipt(s, items, receiptNo, ts) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+
+  const INK   = [15, 23, 42];
+  const MUTED = [100, 116, 139];
+  const AC    = [37, 99, 235];
+  const AC2   = [124, 58, 237];
+  const HI    = [245, 158, 11];
+  const LINE  = [226, 232, 240];
+  const SOFT  = [248, 250, 252];
+  const WHITE = [255, 255, 255];
+  const OK    = [5, 150, 105];
+
+  const setCol = (c) => doc.setTextColor(...c);
+  const txt = (t, x, y, o) => doc.text(String(t), x, y, o);
+  const font = (style, size, color = INK) => {
+    doc.setFont("helvetica", style);
+    doc.setFontSize(size);
+    setCol(color);
+  };
+  const hr = (y, color = LINE, w = 0.3) => {
+    doc.setDrawColor(...color);
+    doc.setLineWidth(w);
+    doc.line(18, y, 192, y);
+  };
+
+  // Top gradient-like bars
+  doc.setFillColor(...AC);
+  doc.rect(0, 0, 210, 5, "F");
+  doc.setFillColor(...AC2);
+  doc.rect(0, 5, 210, 1.5, "F");
+
+  // Logo mark
+  doc.setFillColor(...AC);
+  doc.roundedRect(18, 16, 12, 12, 2.5, 2.5, "F");
+  doc.setFillColor(...WHITE);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.5);
+  setCol(WHITE);
+  txt("DGL", 24, 23.5, { align: "center" });
+
+  font("bold", 18, INK);
+  txt("Digital Genius Academy", 34, 21.5);
+  font("normal", 9, MUTED);
+  txt("Daffodil University School and College", 34, 27.5);
+
+  // Receipt badge
+  doc.setFillColor(...SOFT);
+  doc.setDrawColor(...LINE);
+  doc.setLineWidth(0.4);
+  doc.roundedRect(138, 14, 54, 20, 2.5, 2.5, "FD");
+  font("bold", 8, MUTED);
+  txt("FEE RECEIPT", 165, 21.5, { align: "center" });
+  font("bold", 11, AC);
+  txt(receiptNo, 165, 29, { align: "center" });
+
+  hr(40, INK, 0.55);
+
+  // Student block
+  const dateStr = new Date(ts).toLocaleDateString("en-GB", {
+    day: "numeric", month: "long", year: "numeric"
+  });
+
+  font("normal", 8, MUTED);
+  txt("RECEIVED FROM", 18, 50);
+  font("bold", 15, INK);
+  txt(s.name, 18, 58);
+
+  font("normal", 9.5, MUTED);
+  txt(`ID  ${s.idNo}    ·    Class  ${s.class}`, 18, 65.5);
+  txt(`Guardian :  ${s.fatherName}`, 18, 72);
+  txt(`Track :  ${s.track}`, 18, 78.5);
+
+  // Right meta card
+  doc.setFillColor(...SOFT);
+  doc.roundedRect(128, 47, 64, 34, 2.5, 2.5, "F");
+  font("normal", 8, MUTED);
+  txt("DATE", 134, 55);
+  font("bold", 10.5, INK);
+  txt(dateStr, 134, 61.5);
+  font("normal", 8, MUTED);
+  txt("PHONE", 134, 70);
+  font("normal", 9.5, INK);
+  txt(s.phone || "—", 134, 76);
+
+  // Table header
+  let y = 96;
+  doc.setFillColor(...INK);
+  doc.roundedRect(18, y - 6.5, 174, 10, 2, 2, "F");
+  font("bold", 8.5, WHITE);
+  txt("DESCRIPTION", 24, y);
+  txt("AMOUNT (Tk)", 186, y, { align: "right" });
+
+  y += 11;
+  let total = 0;
+
+  items.forEach((it, idx) => {
+    if (y > 220) {
+      doc.addPage();
+      y = 25;
+    }
+    if (idx % 2 === 0) {
+      doc.setFillColor(...SOFT);
+      doc.rect(18, y - 5.5, 174, 11, "F");
+    }
+    font("normal", 10.5, INK);
+    txt(`Course fee  —  ${monthLabel(it.key)}`, 24, y);
+    font("normal", 10.5, INK);
+    txt((+it.amount).toLocaleString("en-BD"), 186, y, { align: "right" });
+    total += +it.amount;
+    y += 11;
+  });
+
+  // Total bar
+  y += 5;
+  doc.setFillColor(...HI);
+  doc.roundedRect(108, y - 6.5, 84, 15, 2.5, 2.5, "F");
+  font("bold", 10, INK);
+  txt("TOTAL FEES", 114, y + 1.5);
+  font("bold", 14, INK);
+  txt("Tk  " + total.toLocaleString("en-BD"), 186, y + 2, { align: "right" });
+
+  // PAID stamp
+  const cx = 48, cy = y + 10;
+  const angle = 12 * Math.PI / 180;
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  const P = (px, py) => [cx + px * cos + py * sin, cy - px * sin + py * cos];
+  const w = 23, h = 9.5;
+  const pts = [P(-w, -h), P(w, -h), P(w, h), P(-w, h)];
+  doc.setDrawColor(...OK);
+  doc.setLineWidth(1.2);
+  pts.forEach((p, i) => {
+    const q = pts[(i + 1) % 4];
+    doc.line(p[0], p[1], q[0], q[1]);
+  });
+  const w2 = 20, h2 = 7;
+  const pts2 = [P(-w2, -h2), P(w2, -h2), P(w2, h2), P(-w2, h2)];
+  doc.setLineWidth(0.45);
+  pts2.forEach((p, i) => {
+    const q = pts2[(i + 1) % 4];
+    doc.line(p[0], p[1], q[0], q[1]);
+  });
+  font("bold", 16, OK);
+  const tw = doc.getTextWidth("PAID");
+  const o = P(-tw / 2, 2.8);
+  doc.text("PAID", o[0], o[1], { angle: 12 });
+
+  // Footer
+  const sy = Math.max(y + 40, 255);
+  hr(sy, LINE, 0.4);
+
+  font("normal", 8, MUTED);
+  txt("Received by", 18, sy + 7);
+  doc.setDrawColor(...LINE);
+  doc.setLineWidth(0.4);
+  doc.line(18, sy + 19, 72, sy + 19);
+  font("normal", 7.5, MUTED);
+  txt("Authorised signature", 18, sy + 23.5);
+
+  // Centre note (signature line kept, "no signature needed" removed)
+  font("normal", 8, MUTED);
+  txt("This is a computer-generated receipt of Digital Genius Academy.", 105, 285, { align: "center" });
+  font("normal", 7.5, MUTED);
+  txt("For queries, contact the centre administration.", 105, 290, { align: "center" });
+
+  // Bottom accent
+  doc.setFillColor(...AC);
+  doc.rect(0, 294, 210, 3.5, "F");
+
+  const safeName = s.name.replace(/[^\w\s-]/g, "").replace(/\s+/g, "_");
+  doc.save(`Receipt_${safeName}_${receiptNo}.pdf`);
+}
+</script>
+</body>
+</html>
