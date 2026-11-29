@@ -702,8 +702,28 @@ function makeReceipt(s, items, receiptNo, ts) {
   const o = P(-tw / 2, 2.8);
   doc.text("PAID", o[0], o[1], { angle: 12 });
 
-  // Footer
+  // Student & guardian instructions (compact section in the receipt's blank space)
   const sy = Math.max(y + 40, 255);
+  const guideY = Math.max(cy + 25, sy - 58);
+  doc.setFillColor(...SOFT);
+  doc.setDrawColor(...LINE);
+  doc.setLineWidth(0.35);
+  doc.roundedRect(18, guideY, 174, 39, 2.5, 2.5, "FD");
+  font("bold", 9, INK);
+  txt("STUDENT & GUARDIAN GUIDELINES", 24, guideY + 7);
+  font("normal", 7.7, MUTED);
+  const guidelines = [
+    "1. Students must have access to a laptop or computer at home.",
+    "2. Robotics components (microcontrollers, motors, sensors) are not provided for home use. Students may purchase their own for personal projects.",
+    "3. Homework must be completed and submitted on time.",
+    "4. Monthly fees must be paid between the 5th and 10th. Please collect the payment clearance slip from the guardian/parent."
+  ];
+  guidelines.forEach((line, i) => {
+    const wrapped = doc.splitTextToSize(line, 164);
+    txt(wrapped, 24, guideY + 13 + i * 6);
+  });
+
+  // Footer
   hr(sy, LINE, 0.4);
 
   font("normal", 8, MUTED);
